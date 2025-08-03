@@ -1,0 +1,64 @@
+{
+  "name": "todo-web",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/todo-web/src",
+  "projectType": "application",
+  "root": "apps/todo-web",
+  "tags": ["type:app", "platform:web", "framework:nextjs"],
+  "// targets": "to see all targets run: nx show project todo-web --web",
+  "targets": {
+    "build": {
+      "executor": "@nx/next:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/todo-web"
+      },
+      "configurations": {
+        "development": {
+          "outputPath": "apps/todo-web"
+        },
+        "production": {}
+      }
+    },
+    "serve": {
+      "executor": "@nx/next:server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "todo-web:build",
+        "dev": true
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "todo-web:build:development",
+          "dev": true
+        },
+        "production": {
+          "buildTarget": "todo-web:build:production",
+          "dev": false
+        }
+      }
+    },
+    "export": {
+      "executor": "@nx/next:export",
+      "options": {
+        "buildTarget": "todo-web:build:production"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"]
+    },
+    "dev": {
+      "executor": "@nx/next:server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "todo-web:build:development",
+        "dev": true
+      }
+    }
+  }
+}

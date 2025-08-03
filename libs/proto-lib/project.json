@@ -1,0 +1,25 @@
+{
+  "name": "proto-lib",
+  "type": "library",
+  "root": "libs/proto-lib",
+  "sourceRoot": "proto",
+  "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "./scripts/generate-proto.sh"
+      },
+      "outputs": ["{workspaceRoot}/libs/go", "{workspaceRoot}/libs/ts"]
+    },
+    "clean": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "rm -rf libs/go/github.com",
+          "rm -rf libs/ts/proto"
+        ]
+      }
+    }
+  },
+  "tags": ["type:lib", "language:protobuf"]
+}

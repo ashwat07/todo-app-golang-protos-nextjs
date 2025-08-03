@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "projects": {
+    "todo-web": "apps/todo-web",
+    "todo-server": "apps/todo-server",
+    "proto-lib": "libs/proto-lib"
+  }
+}

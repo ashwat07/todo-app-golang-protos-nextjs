@@ -1,77 +1,238 @@
-# TodoMonorepo
+# Todo Monorepo
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+A monorepo setup with protobuf, Go backend, and Next.js frontend using Nx.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is almost ready ✨.
+## Structure
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
-
-## Finish your CI setup
-
-[Click here to finish setting up your workspace!](https://cloud.nx.app/connect/rL9KZo6QLb)
-
-
-## Run tasks
-
-To run tasks with Nx use:
-
-```sh
-npx nx <target> <project-name>
+```
+todo-monorepo/
+├── proto/                    # Protocol Buffer definitions
+│   └── todo.proto           # Todo service definition
+├── libs/
+│   ├── go/                  # Generated Go protobuf files
+│   └── ts/                  # Generated TypeScript protobuf files (future)
+├── apps/
+│   ├── todo-web/           # Next.js frontend application
+│   └── todo-server/        # Go gRPC server
+└── scripts/
+    └── generate-proto.sh   # Protobuf generation script
 ```
 
-For example:
+## Prerequisites
 
-```sh
-npx nx build myproject
+- Node.js (v18+ recommended)
+- Go (v1.19+)
+- Protocol Buffers compiler (`protoc`)
+- protoc-gen-go and protoc-gen-go-grpc
+
+### Installing protoc
+
+**macOS:**
+```bash
+brew install protobuf
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
-
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Add new projects
-
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
-
-To install a new plugin you can use the `nx add` command. Here's an example of adding the React plugin:
-```sh
-npx nx add @nx/react
+**Ubuntu/Debian:**
+```bash
+sudo apt update
+sudo apt install protobuf-compiler
 ```
 
-Use the plugin's generator to create new projects. For example, to create a new React app or library:
+### Installing Go protobuf plugins
 
-```sh
-# Generate an app
-npx nx g @nx/react:app demo
-
-# Generate a library
-npx nx g @nx/react:lib some-lib
+```bash
+go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
 ```
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+Make sure your `$GOPATH/bin` is in your `$PATH`.
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Setup
 
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+2. **Generate protobuf files:**
+   ```bash
+   npm run generate-proto
+   ```
 
-## Install Nx Console
+3. **Build the Go server dependencies:**
+   ```bash
+   cd apps/todo-server && go mod tidy
+   ```
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+## Development
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### Quick Start
 
-## Useful links
+**Option 1: Start both services together (Recommended)**
+```bash
+npm run dev:all
+```
+This will automatically:
+- Generate protobuf files
+- Start the Go server on port 8081
+- Start the Next.js frontend on port 4200
+- Handle graceful shutdown with Ctrl+C
 
-Learn more:
+**Option 2: Start services individually**
 
-- [Learn more about this workspace setup](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+1. **Generate protobuf files:**
+   ```bash
+   npm run generate-proto
+   ```
 
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+2. **Start the Go server:**
+   ```bash
+   npm run dev:server
+   # or using Nx directly:
+   npx nx serve todo-server
+   ```
+   The gRPC server will start on port 8080, and a REST API will be available at http://localhost:8081
+
+3. **In another terminal, start the Next.js frontend:**
+   ```bash
+   npm run dev
+   # or using Nx directly:
+   npx nx serve todo-web
+   ```
+   The frontend will be available at http://localhost:4200
+
+4. **Test the complete application:**
+   - Open http://localhost:4200 in your browser
+   - Add, complete, and delete todos
+   - All data is stored in-memory on the Go server
+
+### Testing the API
+
+Run the demo script to test all API endpoints:
+```bash
+npm run demo
+```
+
+This will:
+- Test all REST API endpoints
+- Create sample todos
+- Mark todos as done
+- Delete todos
+- Show the final state
+
+### Manual API Testing
+
+```bash
+# Get all todos
+curl http://localhost:8081/api/todos
+
+# Add a new todo
+curl -X POST http://localhost:8081/api/todos \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Learn gRPC", "description": "Study Protocol Buffers"}'
+
+# Mark todo as done
+curl -X PUT http://localhost:8081/api/todos/[TODO_ID] \
+  -H "Content-Type: application/json" \
+  -d '{"done": true}'
+
+# Delete a todo
+curl -X DELETE http://localhost:8081/api/todos/[TODO_ID]
+```
+
+## Nx Integration
+
+### Available Nx Commands
+
+**Project Management:**
+- `npx nx show projects` - List all projects
+- `npx nx graph` - View project dependency graph
+- `npx nx show project todo-server` - Show project details
+
+**Development:**
+- `npx nx serve todo-web` - Start Next.js frontend
+- `npx nx serve todo-server` - Start Go server
+- `npx nx run proto-lib:generate` - Generate protobuf files
+
+**Building:**
+- `npx nx build todo-web` - Build Next.js app
+- `npx nx build todo-server` - Build Go server binary
+- `npx nx run-many --target=build --all` - Build all projects
+
+**Testing:**
+- `npx nx test todo-web` - Test Next.js app
+- `npx nx run-many --target=test --all` - Test all projects
+
+**Affected Commands:**
+- `npx nx affected --target=build` - Build only affected projects
+- `npx nx affected --target=test` - Test only affected projects
+
+## Available npm Scripts
+
+- `npm run generate-proto` - Generate protobuf files using Nx
+- `npm run dev` - Start the Next.js development server
+- `npm run dev:server` - Start the Go gRPC/REST server
+- `npm run dev:all` - Start both frontend and backend together
+- `npm run build` - Build all applications
+- `npm run build:server` - Build the Go server binary
+- `npm run build:web` - Build the Next.js application
+- `npm run test:all` - Run tests for all applications
+- `npm run lint:all` - Run linting for all applications
+- `npm run clean` - Clean all build artifacts
+- `npm run demo` - Run API demo script
+- `npm run graph` - View project dependency graph
+- `npm run affected:build` - Build only affected projects
+- `npm run affected:test` - Test only affected projects
+
+## API
+
+The Todo service provides the following gRPC endpoints:
+
+- `AddTodo(AddTodoRequest) → AddTodoResponse`
+- `GetTodos(GetTodosRequest) → GetTodosResponse`
+- `MarkDone(TodoId) → TodoResponse`
+- `DeleteTodo(TodoId) → TodoResponse`
+
+## Future Enhancements
+
+- Add TypeScript protobuf generation
+- Add gRPC-web client for frontend communication
+- Add database persistence
+- Add authentication
+- Add testing setup
+- Add Docker containerization
+- Add CI/CD pipeline
+
+## Nx Integration Summary
+
+This monorepo is fully integrated with Nx for efficient development:
+
+✅ **Three Projects Configured:**
+- `todo-web` - Next.js frontend application
+- `todo-server` - Go gRPC/REST server
+- `proto-lib` - Protocol Buffers shared library
+
+✅ **Smart Dependencies:**
+- `todo-server` depends on `proto-lib` for protobuf generation
+- Nx automatically handles build order and caching
+- Only affected projects rebuild when changes are made
+
+✅ **Unified Commands:**
+- All projects managed through consistent Nx targets
+- `serve`, `build`, `test`, `clean` targets available
+- Run individual projects or all projects together
+
+✅ **Development Workflow:**
+- `npm run dev:all` - Start both frontend and backend
+- `npm run generate-proto` - Generate protobuf files
+- `npx nx graph` - Visualize project dependencies
+- `npx nx affected --target=build` - Build only changed projects
+
+## Technology Stack
+
+- **Monorepo:** Nx with custom executors
+- **Backend:** Go with gRPC and REST API
+- **Frontend:** Next.js with TypeScript and Tailwind CSS
+- **Protocol:** Protocol Buffers (protobuf)
+- **Build System:** Nx + npm scripts + Go modules
+- **Development:** Hot reload for both frontend and backend

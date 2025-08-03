@@ -1,0 +1,53 @@
+{
+  "name": "todo-server",
+  "type": "application",
+  "root": "apps/todo-server",
+  "sourceRoot": "apps/todo-server",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "go build -o dist/todo-server main.go",
+        "cwd": "apps/todo-server"
+      },
+      "outputs": ["{projectRoot}/dist"]
+    },
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "go run main.go",
+        "cwd": "apps/todo-server"
+      }
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "go run main.go",
+        "cwd": "apps/todo-server"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "go test ./...",
+        "cwd": "apps/todo-server"
+      }
+    },
+    "tidy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "go mod tidy",
+        "cwd": "apps/todo-server"
+      }
+    },
+    "clean": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "rm -rf dist",
+        "cwd": "apps/todo-server"
+      }
+    }
+  },
+  "tags": ["type:app", "platform:server", "language:go"],
+  "implicitDependencies": ["proto-lib"]
+}
